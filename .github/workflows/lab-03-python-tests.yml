@@ -1,0 +1,48 @@
+name: Lab 03 - Python tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "LAB/03-python-tests/**"
+      - ".github/workflows/lab-03-python-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      # Let every version finish, so one failure does not hide another.
+      fail-fast: false
+      matrix:
+        # Quoted, because YAML reads an unquoted 3.10 as the number 3.1.
+        python-version: ["3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: LAB/03-python-tests/requirements.txt
+      - run: pip install -r LAB/03-python-tests/requirements.txt
+      - name: Test
+        run: pytest LAB/03-python-tests --junitxml=test-report.xml
+      - name: Upload test report
+        # Upload after a test failure too, but not when the run is cancelled.
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          # Each matrix job needs its own artifact name.
+          name: test-report-${{ matrix.python-version }}
+          path: test-report.xml
+          if-no-files-found: error
+          retention-days: 3
