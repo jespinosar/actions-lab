@@ -1,0 +1,14 @@
+{
+  "name": "actions-lab",
+  "build": { "dockerfile": "Dockerfile", "context": ".." },
+  "features": { "ghcr.io/devcontainers/features/github-cli:1": {} },
+  // No extra mounts: the container gets this repo, not your home folder.
+  "remoteUser": "vscode",
+  // Stop tools in the container from using the host's SSH agent.
+  "remoteEnv": { "SSH_AUTH_SOCK": "" },
+  "customizations": {
+    "vscode": {
+      "extensions": ["github.vscode-github-actions", "charliermarsh.ruff"]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+name: Lab 01 - Hello
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Who to greet
+        default: world
+  push:
+    paths:
+      - "LAB/01-hello/**"
+      - ".github/workflows/lab-01-hello.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  hello:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Greet
+        env:
+          # Pass inputs through env, never straight into a script.
+          GREET_NAME: ${{ inputs.name || 'push' }}
+        run: ./LAB/01-hello/hello.sh "$GREET_NAME"
